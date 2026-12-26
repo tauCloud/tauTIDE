@@ -1,5 +1,7 @@
 # tauTIDE
 
+[0.1.0 Alpha 1](RELEASE_NOTES.md) is a testing preview.
+
 **Transport Implementations for Data Exchange**
 
 Client and server protocol implementations over [PACE](https://github.com/TabNahida/PACE). Use the `tau_transfer` umbrella target or select the libraries you need.
