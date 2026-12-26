@@ -1,6 +1,6 @@
 # tauTIDE
 
-[0.1.0 Alpha 1](RELEASE_NOTES.md) is a testing preview.
+[0.1.0 Alpha 2](RELEASE_NOTES.md) is a testing preview. [Alpha 1 release notes](https://github.com/tauCloud/tauTIDE/releases/tag/v0.1.0-alpha.1) remain available.
 
 **Transport Implementations for Data Exchange**
 
@@ -16,7 +16,7 @@ Protocol state such as a WireGuard peer belongs here. Account policy and generic
 
 ## Build and test
 
-Use Xmake 3 or later and a C++23 compiler. PACE is pinned to 1.3.4. Proxy targets use the `tau_endpoint` target from [tauFIN](https://github.com/tauCloud/tauFIN). Place a checkout with `net/endpoint.lua` next to this repository or set `--fin_dir=PATH`. Interface routes, TUN devices and the packet stack stay out of these builds.
+Use Xmake 3 or later and a C++23 compiler. PACE is pinned to 1.3.4. Proxy targets use the `tau_endpoint` target from [tauFIN](https://github.com/tauCloud/tauFIN). Place [FIN Alpha 2](https://github.com/tauCloud/tauFIN/tree/v0.1.0-alpha.2) with `net/endpoint.lua` next to this repository or set `--fin_dir=PATH`. Interface routes, TUN devices and the packet stack stay out of these builds.
 
 Choose `--protocol=anytls`, `vless` (with REALITY), `hysteria2` or `vpn` for a restricted build. The default `all` enables the umbrella target. A VPN-only build (`xmake f -c -m release --protocol=vpn -y`) needs no FIN checkout.
 
