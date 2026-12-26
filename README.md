@@ -2,16 +2,29 @@
 
 **Transport Implementations for Data Exchange**
 
-tauTIDE provides reusable client and server implementations of network protocols. Applications can select the protocols they need and exchange byte streams, datagrams or IP packets.
+Client and server protocol implementations over [PACE](https://github.com/TabNahida/PACE). Use the `tau_transfer` umbrella target or select the libraries you need.
 
-## Scope
+| Target | Interface |
+|---|---|
+| [tau_transfer_core](tau_transfer/README.md) | Byte streams, datagrams, IP packets and connection identities |
+| [tau_proxy](tau_proxy/README.md) | AnyTLS, VLESS, REALITY, Vision and Hysteria 2 |
+| [tau_vpn](tau_vpn/README.md) | WireGuard and IKEv2/IPsec packet and handshake primitives |
 
-- Define common transport interfaces and capabilities over [PACE](https://github.com/TabNahida/PACE).
-- Implement proxy protocols including VLESS, AnyTLS and Hysteria 2, and packet tunnels including WireGuard and IKEv2/IPsec.
-- Provide protocol framing and session primitives for integrations such as frp.
+Protocol state such as a WireGuard peer belongs here. Account policy and generic path selection belong to [tauWAVE](https://github.com/tauCloud/tauWAVE). Reverse tunnels and frp belong to [tauPORT](https://github.com/tauCloud/tauPORT). TIDE has no dependency on either or on a TUN device.
 
-Applications own account mapping, service registration, routing policy and billing. Protocol implementations can operate independently of TUN devices and the [tauFIN](https://github.com/tauCloud/tauFIN) stack.
+## Build and test
 
-## Status
+Use Xmake 3 or later and a C++23 compiler.
 
-This repository is being prepared for extraction. The current code lives in tauEDGE under [tau_transfer](https://github.com/tauCloud/tauEDGE/tree/bf26abeb8a3093207a5defbce70d31a6b39485a6/libs/tau_transfer), [tau_proxy](https://github.com/tauCloud/tauEDGE/tree/bf26abeb8a3093207a5defbce70d31a6b39485a6/libs/tau_proxy) and [tau_vpn](https://github.com/tauCloud/tauEDGE/tree/bf26abeb8a3093207a5defbce70d31a6b39485a6/libs/tau_vpn). No standalone tauTIDE package has been published.
+```sh
+xmake f -m debug -y
+xmake build -a
+xmake test
+```
+
+## Licensing
+
+Choose [GPL-3.0-only](LICENSE) or arrange a [separate commercial license](LICENSING.md). The [PORT-specific linking license](PORT-LINKING-LICENSE.md) separately covers eligible PORT builds with unmodified TIDE. It does not change the GPL terms for anyone, including users who modify TIDE.
+
+
+The first extraction comes from [tauEDGE at bf26abe](https://github.com/tauCloud/tauEDGE/tree/bf26abeb8a3093207a5defbce70d31a6b39485a6). Earlier publications retain their original terms.
