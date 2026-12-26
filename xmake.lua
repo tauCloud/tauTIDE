@@ -19,7 +19,7 @@ option("tests", {default = true, showmenu = true, description = "Build unit test
 option("fuzz", {default = false, showmenu = true, description = "Build the libFuzzer targets (clang)"})
 
 add_repositories("tau-repo https://github.com/tauCloud/tauRepo.git")
-add_requires("pace 1.3.3", {configs = {
+add_requires("pace 1.3.4", {configs = {
     cxxstandard = "cxx23", -- Match set_languages above. The PACE package defaults to cxx20.
     runtimes = is_plat("windows") and "MD" or nil, -- see set_runtimes above
     tls = true, crypto = "openssl", certificate_compression = "brotli",
@@ -33,4 +33,13 @@ if has_config("tests") then
     add_requires("doctest")
 end
 
-includes("tau_transfer", "tau_proxy", "tau_vpn")
+option("protocol", {default = "all", values = {"all", "anytls", "vless", "hysteria2", "vpn"}, showmenu = true})
+option("fin_dir", {default = "../tauFIN", showmenu = true})
+includes(path.join(get_config("fin_dir") or "../tauFIN", "net"))
+includes("tau_transfer")
+if get_config("protocol") ~= "vpn" then
+    includes("tau_proxy")
+end
+if get_config("protocol") == "all" or get_config("protocol") == "vpn" then
+    includes("tau_vpn")
+end

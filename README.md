@@ -14,7 +14,9 @@ Protocol state such as a WireGuard peer belongs here. Account policy and generic
 
 ## Build and test
 
-Use Xmake 3 or later and a C++23 compiler.
+Use Xmake 3 or later, a C++23 compiler and [tauFIN](https://github.com/tauCloud/tauFIN) next to this checkout (or set `--fin_dir=PATH`). Proxy targets consume only FIN's text endpoint library. PACE is pinned to 1.3.4.
+
+Choose `--protocol=anytls`, `vless` (with REALITY), `hysteria2` or `vpn` for a restricted build. The default `all` enables the umbrella target.
 
 ```sh
 xmake f -m debug -y

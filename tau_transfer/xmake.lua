@@ -6,7 +6,7 @@ target("tau_transfer_core")
     add_packages("pace", {public = true})
 target_end()
 
-if not has_config("gateway_only") then
+if not has_config("gateway_only") and (get_config("protocol") or "all") == "all" then
     target("tau_transfer")
         set_kind("headeronly")
         add_deps("tau_transfer_core", "tau_proxy", "tau_vpn", {public = true})
