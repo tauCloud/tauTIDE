@@ -1,9 +1,8 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include <doctest/doctest.h>
-
-#include <tau/vpn/wireguard_message.hpp>
-
 #include <vector>
+
+#include <doctest/doctest.h>
+#include <tau/vpn/wireguard_message.hpp>
 
 using namespace tau::vpn::wireguard;
 

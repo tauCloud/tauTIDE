@@ -1,7 +1,5 @@
 #pragma once
 
-#include <tau/net/endpoint.hpp>
-
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -11,6 +9,8 @@
 #include <string_view>
 #include <variant>
 #include <vector>
+
+#include <tau/net/endpoint.hpp>
 
 namespace tau::proxy
 {
@@ -29,6 +29,7 @@ struct address_codes
     std::uint8_t domain;
     std::uint8_t ipv6;
 };
+
 inline constexpr address_codes socks_address_codes{1, 3, 4};
 inline constexpr address_codes vless_address_codes{1, 2, 3};
 
@@ -41,9 +42,9 @@ enum class port_position
 
 enum class decode_error
 {
-    need_more,        ///< The buffer ends inside the address; read more and retry.
-    unknown_type,     ///< Address type byte matches none of the codes.
-    invalid_domain,   ///< Empty domain, or a domain containing a NUL byte.
+    need_more,      ///< The buffer ends inside the address; read more and retry.
+    unknown_type,   ///< Address type byte matches none of the codes.
+    invalid_domain, ///< Empty domain, or a domain containing a NUL byte.
 };
 
 struct decoded_destination
@@ -53,10 +54,17 @@ struct decoded_destination
 };
 
 /// Append the wire form of `value`. Throws std::length_error for a domain longer than 255 bytes.
-void encode_destination(std::vector<std::byte>& out, const destination& value, address_codes codes,
-                        port_position order = port_position::after_address);
+void encode_destination(
+    std::vector<std::byte>& out,
+    const destination& value,
+    address_codes codes,
+    port_position order = port_position::after_address
+);
 
 /// Decode a destination from the start of `in`. `need_more` means the address is incomplete.
 [[nodiscard]] std::expected<decoded_destination, decode_error> decode_destination(
-    std::span<const std::byte> in, address_codes codes, port_position order = port_position::after_address);
+    std::span<const std::byte> in,
+    address_codes codes,
+    port_position order = port_position::after_address
+);
 } // namespace tau::proxy

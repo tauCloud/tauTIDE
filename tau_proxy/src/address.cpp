@@ -1,9 +1,9 @@
-#include <tau/proxy/address.hpp>
-
 #include <algorithm>
 #include <charconv>
 #include <format>
 #include <stdexcept>
+
+#include <tau/proxy/address.hpp>
 
 namespace tau::proxy
 {
@@ -21,8 +21,7 @@ std::uint16_t get_port(std::span<const std::byte> in)
 }
 } // namespace
 
-void encode_destination(std::vector<std::byte>& out, const destination& value, address_codes codes,
-                        port_position order)
+void encode_destination(std::vector<std::byte>& out, const destination& value, address_codes codes, port_position order)
 {
     if (order == port_position::before_address)
     {
@@ -64,8 +63,11 @@ void encode_destination(std::vector<std::byte>& out, const destination& value, a
     }
 }
 
-std::expected<decoded_destination, decode_error> decode_destination(std::span<const std::byte> in,
-                                                                    address_codes codes, port_position order)
+std::expected<decoded_destination, decode_error> decode_destination(
+    std::span<const std::byte> in,
+    address_codes codes,
+    port_position order
+)
 {
     std::size_t offset = 0;
     std::uint16_t port = 0;
@@ -94,15 +96,23 @@ std::expected<decoded_destination, decode_error> decode_destination(std::span<co
         if (type == codes.ipv4)
         {
             ipv4_address address;
-            std::transform(in.begin() + offset, in.begin() + offset + 4, address.bytes.begin(),
-                           [](std::byte b) { return std::to_integer<std::uint8_t>(b); });
+            std::transform(
+                in.begin() + offset,
+                in.begin() + offset + 4,
+                address.bytes.begin(),
+                [](std::byte b) { return std::to_integer<std::uint8_t>(b); }
+            );
             result.host = address;
         }
         else
         {
             ipv6_address address;
-            std::transform(in.begin() + offset, in.begin() + offset + 16, address.bytes.begin(),
-                           [](std::byte b) { return std::to_integer<std::uint8_t>(b); });
+            std::transform(
+                in.begin() + offset,
+                in.begin() + offset + 16,
+                address.bytes.begin(),
+                [](std::byte b) { return std::to_integer<std::uint8_t>(b); }
+            );
             result.host = address;
         }
         offset += length;
@@ -123,8 +133,12 @@ std::expected<decoded_destination, decode_error> decode_destination(std::span<co
             return std::unexpected(decode_error::need_more);
         }
         std::string domain(length, '\0');
-        std::transform(in.begin() + offset, in.begin() + offset + length, domain.begin(),
-                       [](std::byte b) { return static_cast<char>(b); });
+        std::transform(
+            in.begin() + offset,
+            in.begin() + offset + length,
+            domain.begin(),
+            [](std::byte b) { return static_cast<char>(b); }
+        );
         if (domain.find('\0') != std::string::npos)
         {
             return std::unexpected(decode_error::invalid_domain);
