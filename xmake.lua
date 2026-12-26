@@ -36,11 +36,12 @@ end
 
 option("protocol", {default = "all", values = {"all", "anytls", "vless", "hysteria2", "vpn"}, showmenu = true})
 option("fin_dir", {default = "../tauFIN", showmenu = true})
-includes(path.join(get_config("fin_dir") or "../tauFIN", "net"))
 includes("tau_transfer")
-if get_config("protocol") ~= "vpn" then
+local protocol = get_config("protocol")
+if protocol and protocol ~= "vpn" then
+    includes(path.join(get_config("fin_dir") or "../tauFIN", "net", "endpoint.lua"))
     includes("tau_proxy")
 end
-if get_config("protocol") == "all" or get_config("protocol") == "vpn" then
+if protocol == "all" or protocol == "vpn" then
     includes("tau_vpn")
 end
