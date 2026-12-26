@@ -15,7 +15,7 @@ retries, keepalives and rekeying, and enforces source and destination permission
 datagrams. An index or a claimed initiator key is only a lookup hint. Authenticate the handshake and
 wait for valid transport data or a keepalive before learning a peer's return endpoint.
 
-The [full CLI](https://github.com/tauCloud/tauEDGE/blob/HEAD/docs/WIREGUARD.md) uses the responder with a static, per-account virtual network.
+The [full CLI](https://github.com/tauCloud/tauEDGE/blob/ddd48e4be06cadb7695f8850147c31f5d3563514/docs/WIREGUARD.md) uses the responder with a static, per-account virtual network.
 The library also exposes initiation for callers implementing a client.
 
 ## IKEv2 and IPsec
@@ -48,14 +48,14 @@ updates require a validated COOKIE2 response before switching the active endpoin
 
 [`esp`](include/tau/vpn/esp.hpp) provides one-way security associations with a 16-byte
 tag, 32-bit sequence numbers and a 64-packet replay window. Supply fresh key material per direction and SA.
-See [the IPsec guide](https://github.com/tauCloud/tauEDGE/blob/HEAD/docs/IPSEC.md) for API limits and vector sources.
+See [the IPsec guide](https://github.com/tauCloud/tauEDGE/blob/ddd48e4be06cadb7695f8850147c31f5d3563514/docs/IPSEC.md) for API limits and vector sources.
 
 ## Tests
 
 `tau_vpn_tests` exercises peer handshakes, key expiry, packet integrity, replay and malformed input.
-The [wireguard-go interoperability test](https://github.com/tauCloud/tauEDGE/blob/HEAD/scripts/wireguard-interop/wireguard_test.go) runs separately
+The [wireguard-go interoperability test](https://github.com/tauCloud/tauEDGE/blob/ddd48e4be06cadb7695f8850147c31f5d3563514/scripts/wireguard-interop/wireguard_test.go) runs separately
 against the full executable using loopback UDP and in-memory devices. The [IKEv2](tests/ikev2_tests.cpp),
 [key derivation](tests/ike_keys_tests.cpp), [SK and PSK AUTH](tests/ike_responder_tests.cpp) and
 [ESP](tests/esp_tests.cpp) tests use independent vectors.
-The [Go IKEv2 test](https://github.com/tauCloud/tauEDGE/blob/HEAD/scripts/ikev2-interop/main.go) runs two independent initiators over loopback
+The [Go IKEv2 test](https://github.com/tauCloud/tauEDGE/blob/ddd48e4be06cadb7695f8850147c31f5d3563514/scripts/ikev2-interop/main.go) runs two independent initiators over loopback
 against the full CLI, including ESP delivery, retransmission, replay rejection, DPD and Delete.
