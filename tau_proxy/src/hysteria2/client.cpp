@@ -200,6 +200,16 @@ struct client::impl : std::enable_shared_from_this<impl>
             peer.port = pick_port();
         }
         auto name = options.server_name.empty() ? peer.address : options.server_name;
+        // The identity packet policy enables PACE's batched I/O and path MTU
+        // discovery. An idle obfuscator still disables both optimizations.
+        if (options.obfs_password.empty())
+        {
+            co_return co_await authenticate(
+                plain_connection(io, tls, options.transport),
+                std::move(peer),
+                std::move(name)
+            );
+        }
         co_return co_await authenticate(
             quic_connection(io, tls, transform, options.transport),
             std::move(peer),

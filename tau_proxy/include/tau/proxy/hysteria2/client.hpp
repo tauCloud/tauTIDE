@@ -57,7 +57,16 @@ struct client_options
     /// Overrides transport.keep_alive. Zero disables it.
     std::chrono::milliseconds keep_alive = std::chrono::seconds(10);
     /// Advertise our receive limit. A server must explicitly negotiate DATAGRAM support.
-    pace::quic::transport_options transport{.max_datagram_frame_size = 1200};
+    // Match the server stream budget while keeping the 4 MiB aggregate cap.
+    // The server-only DATAGRAM compatibility fallback must stay disabled.
+    pace::quic::transport_options transport = []
+    {
+        pace::quic::transport_options options;
+        options.initial_max_stream_data = 1024 * 1024;
+        options.request_ack_frequency = true;
+        options.max_datagram_frame_size = 1200;
+        return options;
+    }();
 };
 
 /// Carries the client's QUIC packets through another outbound (a detour) instead of the client's own UDP socket.

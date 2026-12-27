@@ -102,7 +102,12 @@ TEST_CASE("hysteria2 supplies the peer fallback only on its dedicated server tra
     CHECK(options.initial_max_stream_data == 1024 * 1024);
     CHECK(options.initial_max_data == 4 * 1024 * 1024);
     CHECK(options.max_datagram_frame_size == 1200);
-    CHECK(hy2::client_options{}.transport.assume_peer_max_datagram_frame_size == 0);
+    const auto client = hy2::client_options{}.transport;
+    CHECK(client.assume_peer_max_datagram_frame_size == 0);
+    CHECK(client.request_ack_frequency);
+    CHECK(client.initial_max_stream_data == options.initial_max_stream_data);
+    CHECK(client.initial_max_data == options.initial_max_data);
+    CHECK(client.max_datagram_frame_size == 1200);
     CHECK(pace::quic::transport_options{}.assume_peer_max_datagram_frame_size == 0);
 }
 

@@ -20,7 +20,7 @@ option("tests", {default = true, showmenu = true, description = "Build unit test
 option("fuzz", {default = false, showmenu = true, description = "Build the libFuzzer targets (clang)"})
 
 add_repositories("tau-repo https://github.com/tauCloud/tauRepo.git")
-add_requires("pace 1.3.8", {configs = {
+add_requires("pace 1.3.9", {configs = {
     cxxstandard = "cxx23", -- Match set_languages above. The PACE package defaults to cxx20.
     runtimes = is_plat("windows") and "MD" or nil, -- see set_runtimes above
     tls = true, crypto = "openssl", certificate_compression = "brotli",
