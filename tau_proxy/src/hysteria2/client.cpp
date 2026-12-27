@@ -299,22 +299,31 @@ struct client::impl : std::enable_shared_from_this<impl>
 
     pace::task<void> hop_loop(std::weak_ptr<detail::connection_state> weak)
     {
+        using namespace std::chrono_literals;
+        bool migrated = false;
         for (;;)
         {
-            co_await pace::sleep_for(pick_interval());
+            // Give the initial path time to finish post-handshake exchanges.
+            const auto interval = migrated ? pick_interval() : std::max(pick_interval(), 500ms);
+            co_await pace::sleep_for(interval);
             auto state = weak.lock();
             if (!state || !state->transport().is_open())
             {
                 co_return;
             }
             auto& transport = state->transport();
-            // A peer following the most recent source port can still be replying to an older socket.
-            // Repeatedly switching faster than the RTT then strands both replies and retransmissions.
-            // Give outstanding packets time to drain. Keep hopping even under load or on a silent path.
-            using namespace std::chrono_literals;
+            // Swapping sockets faster than replies arrive strands retransmissions.
+            // Allow three measured RTTs on short schedules, with a bounded wait
+            // even under sustained traffic or when the new route has no RTT yet.
             constexpr auto step = 50ms;
-            for (auto waited = 0ms; waited < 500ms && transport.statistics().bytes_in_flight != 0; waited += step)
+            for (auto waited = 0ms; waited < 500ms; waited += step)
             {
+                const auto stats = transport.statistics();
+                const auto rtt = std::max(stats.smoothed_rtt, stats.latest_rtt);
+                if (stats.bytes_in_flight == 0 && (interval >= 500ms || (rtt > 0us && interval + waited >= 3 * rtt)))
+                {
+                    break;
+                }
                 co_await pace::sleep_for(step);
                 if (!transport.is_open())
                 {
@@ -327,8 +336,17 @@ struct client::impl : std::enable_shared_from_this<impl>
             remote.port = pick_port();
             try
             {
-                // quic-go peers may ignore PATH_CHALLENGE. Keep receiving on the previous socket for one interval.
-                co_await transport.switch_route(std::move(local), std::move(remote), options.hop_interval);
+                // An ACK can drain bytes_in_flight before the application response arrives.
+                // Keep the previous socket readable across delayed replies, even on the
+                // first hop (the initial RTT can be far below the next route's RTT).
+                // Bound extra sockets on sub-second schedules, including a silent path.
+                auto linger = options.hop_interval;
+                if (linger < 1s)
+                {
+                    linger = std::min(1000ms, linger * 8);
+                }
+                co_await transport.switch_route(std::move(local), std::move(remote), linger);
+                migrated = true;
             }
             catch (const std::system_error& error)
             {
