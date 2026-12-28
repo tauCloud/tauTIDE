@@ -308,6 +308,12 @@ quic_stream::quic_stream(
     , context_(&inner_.context())
     , pending_(std::move(pending))
 {
+    ++connection_->tcp_streams;
+}
+
+quic_stream::~quic_stream()
+{
+    --connection_->tcp_streams;
 }
 
 void quic_stream::ensure_open() const
@@ -349,7 +355,13 @@ pace::task<void> quic_stream::write_all(std::span<const std::byte> bytes)
         // PACE queues bulk frames ahead of newly opened streams. Use an ACK boundary
         // across successive writes instead of filling a MiB per stream on a slow path.
         const auto stats = connection_->transport().statistics();
-        const auto limit = write_budget(stats.smoothed_rtt, stats.congestion_window);
+        const auto limit = write_budget(
+            stats.smoothed_rtt,
+            stats.congestion_window,
+            stats.min_rtt,
+            stats.latest_rtt,
+            connection_->tcp_streams
+        );
         if (!limit)
         {
             written_since_drain_ = 0;

@@ -91,6 +91,7 @@ public:
 
     /// The next session ID of a client.
     std::uint32_t next_session_id = 1;
+    std::size_t tcp_streams = 0;
 
 private:
     void send_datagram(std::span<const std::byte> datagram);
@@ -135,6 +136,7 @@ class quic_stream : public stream
 {
 public:
     quic_stream(std::shared_ptr<connection_state> connection, pace::quic::stream inner, std::vector<std::byte> pending);
+    ~quic_stream() override;
 
     pace::task<std::size_t> read_some(std::span<std::byte> buffer) override;
     pace::task<void> write_all(std::span<const std::byte> bytes) override;
