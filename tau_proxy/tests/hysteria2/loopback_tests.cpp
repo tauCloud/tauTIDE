@@ -53,11 +53,20 @@ void with_server(
 
 TEST_CASE("hysteria2 TCP over loopback")
 {
+    bool cubic = false;
+    SUBCASE("default BBR")
+    {
+        CHECK_FALSE(hy2::client_options{}.use_cubic);
+    }
+    SUBCASE("CUBIC")
+    {
+        cubic = true;
+    }
     echo_handler handler;
     with_server(
         handler,
         server_settings(),
-        {},
+        [cubic](hy2::client_options& options) { options.use_cubic = cubic; },
         [&](hy2::client& client, hy2::quic_listener&) -> pace::task<void>
         {
             const auto info = co_await client.handshake();
@@ -251,6 +260,7 @@ TEST_CASE("hysteria2 Salamander, Brutal and fast open")
         [](hy2::client_options& client)
         {
             client.obfs_password = "salamander-secret";
+            client.use_cubic = true; // Negotiated Brutal must still take precedence.
             client.up = 5'000'000;
             client.down = 4'000'000;
             client.fast_open = true;

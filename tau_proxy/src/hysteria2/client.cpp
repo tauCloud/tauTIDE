@@ -265,6 +265,10 @@ struct client::impl : std::enable_shared_from_this<impl>
             {
                 connection.congestion().template use<brutal>(tx, !options.disable_loss_compensation);
             }
+            else if (options.use_cubic)
+            {
+                connection.congestion().template use<pace::quic::cc::cubic>();
+            }
             result->info.tx = tx;
         }
         // "auto": the server asks for bandwidth detection, so BBR stays.

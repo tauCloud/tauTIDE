@@ -21,7 +21,7 @@
 
 namespace tau::proxy::hysteria2
 {
-/// Hysteria 2 client settings. Bandwidths are in bytes per second; 0 means unknown (BBR).
+/// Hysteria 2 client settings. Bandwidths are in bytes per second; 0 means unknown.
 struct client_options
 {
     /// The server's numeric address. With `hop_ports` the port is replaced by one of them.
@@ -68,6 +68,8 @@ struct client_options
         options.max_datagram_frame_size = 1200;
         return options;
     }();
+    /// Use CUBIC instead of BBR when numeric rate negotiation selects no fixed upload rate.
+    bool use_cubic = false;
 };
 
 /// Carries the client's QUIC packets through another outbound (a detour) instead of the client's own UDP socket.
