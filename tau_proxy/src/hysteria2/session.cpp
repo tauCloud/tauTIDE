@@ -230,7 +230,11 @@ void connection_state::send_udp(std::uint32_t id, const destination& peer, std::
         send_datagram(send_buffer_);
         return;
     }
-    const auto pieces = fragment_udp_data(payload, address.size(), budget);
+    // A path can return to QUIC's 1200-byte minimum while frames wait for
+    // congestion credit. Leave 48 bytes for the short header, tag and DATAGRAM.
+    // Keep the single-frame fast path above when the payload fits the current MTU.
+    constexpr std::size_t fragment_budget = 1200 - 48;
+    const auto pieces = fragment_udp_data(payload, address.size(), std::min(budget, fragment_budget));
     // Do not randomly reuse an identifier still in the peer's reorder window.
     if (++packet_id_ == 0)
     {
