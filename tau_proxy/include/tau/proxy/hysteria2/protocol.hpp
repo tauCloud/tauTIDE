@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <expected>
@@ -138,12 +139,12 @@ inline constexpr std::byte keep_alive_datagram[] = {std::byte{0}};
     std::size_t max_size
 );
 
-/// Reassembles fragmented UDP messages exactly like the reference's Defragger: one packet ID at a time; a fragment
-/// of another packet (or with another count) discards the incomplete one; duplicates are ignored.
+/// Reassembles interleaved QUIC datagrams within a bounded per-session reorder window.
+/// Ignore duplicates and reject inconsistent fragment counts or addresses for the same packet.
 class defragmenter
 {
 public:
-    /// A complete message: its data (owned), the address of its last fragment.
+    /// A complete message: its data (owned), the address shared by all fragments.
     struct message
     {
         std::vector<std::byte> data;
@@ -160,10 +161,17 @@ private:
         bool present = false;
     };
 
-    std::uint16_t packet_id_ = 0;
-    std::vector<piece> pieces_;
-    std::size_t received_ = 0;
-    std::size_t size_ = 0;
+    struct packet
+    {
+        udp_header header;
+        std::chrono::steady_clock::time_point created;
+        std::string address;
+        std::vector<piece> pieces;
+        std::size_t received = 0;
+        std::size_t size = 0;
+    };
+
+    std::vector<packet> window_;
 };
 
 /// "host:port" with IPv6 in brackets, the form Go's net.JoinHostPort writes.

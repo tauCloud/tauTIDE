@@ -100,6 +100,7 @@ private:
     std::string user_;
     connection_info from_;
     std::unordered_map<std::uint32_t, std::shared_ptr<session_state>> sessions_;
+    std::uint16_t packet_id_ = 0;
     std::vector<std::byte> send_buffer_;
     std::string last_peer_text_;
     destination last_peer_;

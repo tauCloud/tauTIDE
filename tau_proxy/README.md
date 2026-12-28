@@ -39,7 +39,7 @@ uses the PACE Chrome preset, authenticates the peer proof and supports VLESS wit
 **Hysteria 2** (`tau/proxy/hysteria2/`): on PACE's native QUIC and HTTP/3. The server authenticates with the HTTP/3
 `POST https://hysteria/auth` exchange (status 233), by password or "name:password"; every other request gets a 404
 or the caller's masquerade `pace::http::handler`. TCP streams (frame 0x401) go to `handle_stream`, UDP sessions in
-QUIC DATAGRAMs (fragmented and reassembled as the reference does) to `handle_datagram`. The client keeps one
+QUIC DATAGRAMs (wire-compatible fragmentation, with up to 16 interleaved packet IDs per session for five seconds, 256 fragment slots and 65,535 pending payload bytes) to `handle_datagram`. The client keeps one
 connection per server, reopened after loss, with fast open, keep-alive, certificate pinning, port hopping and
 chaining over a `datagram_session`. Both ends support Salamander obfuscation (a PACE packet transform) and bandwidth
 negotiation. A negotiated rate selects Brutal. Without one, the CLI server defaults to CUBIC and the client

@@ -231,13 +231,17 @@ void connection_state::send_udp(std::uint32_t id, const destination& peer, std::
         return;
     }
     const auto pieces = fragment_udp_data(payload, address.size(), budget);
-    const auto packet_id = static_cast<std::uint16_t>(random_length(1, 65536));
+    // Do not randomly reuse an identifier still in the peer's reorder window.
+    if (++packet_id_ == 0)
+    {
+        ++packet_id_;
+    }
     for (std::size_t i = 0; i < pieces.size(); ++i)
     {
         send_buffer_.clear();
         encode_udp_message(
             send_buffer_,
-            {id, packet_id, static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(pieces.size())},
+            {id, packet_id_, static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(pieces.size())},
             address,
             pieces[i]
         );

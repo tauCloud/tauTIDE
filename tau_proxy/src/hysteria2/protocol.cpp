@@ -315,40 +315,69 @@ std::optional<defragmenter::message> defragmenter::feed(const udp_message& in)
     {
         return message{{in.data.begin(), in.data.end()}, std::string(in.address)};
     }
-    if (header.fragment_id >= header.fragment_count)
+    constexpr std::size_t max_packets = 16;
+    constexpr std::size_t max_slots = 256;
+    constexpr std::size_t max_bytes = 65535;
+    if (header.fragment_id >= header.fragment_count || in.address.size() > max_address_length
+        || in.data.size() > max_bytes)
     {
         return std::nullopt;
     }
-    if (header.packet_id != packet_id_ || header.fragment_count != pieces_.size())
+    const auto now = std::chrono::steady_clock::now();
+    while (!window_.empty() && now - window_.front().created > std::chrono::seconds(5))
     {
-        // Another packet: whatever was incomplete is dropped.
-        packet_id_ = header.packet_id;
-        pieces_.assign(header.fragment_count, {});
-        pieces_[header.fragment_id] = {{in.data.begin(), in.data.end()}, true};
-        received_ = 1;
-        size_ = in.data.size();
+        window_.erase(window_.begin());
+    }
+    std::size_t bytes = 0;
+    std::size_t slots = 0;
+    packet* current = nullptr;
+    for (auto& entry : window_)
+    {
+        bytes += entry.size;
+        slots += entry.pieces.size();
+        if (entry.header.session_id == header.session_id && entry.header.packet_id == header.packet_id)
+        {
+            current = &entry;
+        }
+    }
+    if (!current)
+    {
+        while (window_.size() >= max_packets || slots + header.fragment_count > max_slots
+               || bytes + in.data.size() > max_bytes)
+        {
+            slots -= window_.front().pieces.size();
+            bytes -= window_.front().size;
+            window_.erase(window_.begin());
+        }
+        current = &window_.emplace_back(
+            packet{header, now, std::string(in.address), std::vector<piece>(header.fragment_count)}
+        );
+    }
+    if (current->pieces.size() != header.fragment_count || current->address != in.address
+        || bytes + in.data.size() > max_bytes)
+    {
         return std::nullopt;
     }
-    auto& slot = pieces_[header.fragment_id];
+    auto& slot = current->pieces[header.fragment_id];
     if (slot.present)
     {
         return std::nullopt;
     }
     slot = {{in.data.begin(), in.data.end()}, true};
-    ++received_;
-    size_ += in.data.size();
-    if (received_ != pieces_.size())
+    current->size += in.data.size();
+    if (++current->received != current->pieces.size())
     {
         return std::nullopt;
     }
     message whole;
-    whole.data.reserve(size_);
-    for (const auto& item : pieces_)
+    whole.data.reserve(current->size);
+    for (const auto& item : current->pieces)
     {
         whole.data.insert(whole.data.end(), item.data.begin(), item.data.end());
     }
-    whole.address = std::string(in.address);
-    // The reference keeps its slots filled: later duplicates of this packet are ignored, not delivered again.
+    whole.address = std::move(current->address);
+    // Retain only the identity to suppress late duplicates inside the window.
+    *current = packet{header, current->created, {}, {}};
     return whole;
 }
 

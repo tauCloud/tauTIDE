@@ -256,7 +256,7 @@ TEST_CASE("hysteria2 fragmentation")
     // A duplicate after completion is ignored.
     CHECK_FALSE(defrag.feed(*hy2::parse_udp_message(wire[1])));
 
-    SUBCASE("a new packet ID drops the incomplete one")
+    SUBCASE("interleaved packet IDs preserve both partial messages")
     {
         hy2::defragmenter other;
         CHECK_FALSE(other.feed(*hy2::parse_udp_message(wire[0])));
@@ -265,7 +265,37 @@ TEST_CASE("hysteria2 fragmentation")
         hy2::encode_udp_message(intruder, {7, 4243, 0, 2}, address, bytes("x"));
         CHECK_FALSE(other.feed(*hy2::parse_udp_message(intruder)));
         CHECK_FALSE(other.feed(*hy2::parse_udp_message(wire[2])));
-        CHECK_FALSE(other.feed(*hy2::parse_udp_message(wire[3])));
+        const auto first = other.feed(*hy2::parse_udp_message(wire[3]));
+        REQUIRE(first);
+        CHECK(first->data == data);
+        CHECK_FALSE(other.feed({{7, 4243, 1, 2}, "elsewhere:83", bytes("wrong")}));
+        CHECK_FALSE(other.feed({{7, 4243, 1, 3}, address, bytes("wrong")}));
+        const auto second = other.feed({{7, 4243, 1, 2}, address, bytes("y")});
+        REQUIRE(second);
+        CHECK(text(second->data) == "xy");
+        CHECK_FALSE(other.feed(*hy2::parse_udp_message(intruder)));
+        CHECK_FALSE(other.feed({{7, 4243, 1, 2}, address, bytes("y")}));
+    }
+    SUBCASE("window evicts the oldest packet and never merges different sessions")
+    {
+        hy2::defragmenter other;
+        for (std::uint16_t i = 1; i <= 17; ++i)
+        {
+            CHECK_FALSE(other.feed({{1, i, 0, 2}, address, bytes("a")}));
+        }
+        CHECK_FALSE(other.feed({{1, 1, 1, 2}, address, bytes("b")}));
+        CHECK_FALSE(other.feed({{2, 17, 1, 2}, address, bytes("b")}));
+        CHECK(other.feed({{1, 17, 1, 2}, address, bytes("b")}));
+    }
+    SUBCASE("fragment storage is bounded independently of packet count")
+    {
+        hy2::defragmenter other;
+        CHECK_FALSE(other.feed({{1, 1, 0, 2}, address, bytes("a")}));
+        CHECK_FALSE(other.feed({{1, 2, 0, 255}, address, bytes("a")}));
+        CHECK_FALSE(other.feed({{1, 1, 1, 2}, address, bytes("b")}));
+        const std::vector<std::byte> large(40000);
+        CHECK_FALSE(other.feed({{2, 1, 0, 2}, address, large}));
+        CHECK_FALSE(other.feed({{2, 1, 1, 2}, address, large}));
     }
     SUBCASE("fragment ID beyond the count is dropped; unfragmented passes through")
     {
