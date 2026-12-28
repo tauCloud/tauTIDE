@@ -1,5 +1,7 @@
 #include "session.hpp"
 
+#include "write_budget.hpp"
+
 #include <algorithm>
 #include <stdexcept>
 #include <system_error>
@@ -342,7 +344,31 @@ pace::task<std::size_t> quic_stream::read_some(std::span<std::byte> buffer)
 pace::task<void> quic_stream::write_all(std::span<const std::byte> bytes)
 {
     ensure_open();
-    co_await inner_.write_all(bytes);
+    while (!bytes.empty())
+    {
+        // PACE queues bulk frames ahead of newly opened streams. Use an ACK boundary
+        // across successive writes instead of filling a MiB per stream on a slow path.
+        const auto stats = connection_->transport().statistics();
+        const auto limit = write_budget(stats.smoothed_rtt, stats.congestion_window);
+        if (!limit)
+        {
+            written_since_drain_ = 0;
+            co_await inner_.write_all(bytes);
+            co_return;
+        }
+        if (written_since_drain_ >= limit)
+        {
+            co_await inner_.drain();
+            ensure_open();
+            written_since_drain_ = 0;
+            continue;
+        }
+        const auto part = bytes.first(std::min(bytes.size(), limit - written_since_drain_));
+        co_await inner_.write_all(part);
+        ensure_open();
+        written_since_drain_ += part.size();
+        bytes = bytes.subspan(part.size());
+    }
 }
 
 pace::task<void> quic_stream::shutdown_write()
@@ -453,7 +479,7 @@ pace::task<void> server_stream::write_all(std::span<const std::byte> bytes)
 {
     ensure_open();
     co_await respond(false);
-    co_await inner_.write_all(bytes);
+    co_await quic_stream::write_all(bytes);
 }
 
 pace::task<void> server_stream::shutdown_write()
