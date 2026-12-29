@@ -22,7 +22,7 @@ option("fuzz", {default = false, showmenu = true, description = "Build the libFu
 local checkout = os.getenv("TAUCLOUD_LOCAL")
 add_repositories(checkout and ("tau-local " .. path.join(checkout, "tauRepo"))
                           or "tau-repo https://github.com/tauCloud/tauRepo.git")
-add_requires("pace 1.4.0", {configs = {
+add_requires("pace 1.4.1", {configs = {
     cxxstandard = "cxx23", -- Match set_languages above. The PACE package defaults to cxx20.
     runtimes = is_plat("windows") and "MD" or nil, -- see set_runtimes above
     tls = true, crypto = "openssl", certificate_compression = "brotli",
