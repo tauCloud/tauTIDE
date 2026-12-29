@@ -157,7 +157,6 @@ protected:
     pace::io_context* context_;
     std::vector<std::byte> pending_;
     std::size_t pending_offset_ = 0;
-    std::size_t written_since_drain_ = 0;
     bool write_finished_ = false;
     bool closed_ = false;
 };

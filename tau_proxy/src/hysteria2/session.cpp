@@ -360,8 +360,6 @@ pace::task<void> quic_stream::write_all(std::span<const std::byte> bytes)
     ensure_open();
     while (!bytes.empty())
     {
-        // PACE queues bulk frames ahead of newly opened streams. Use an ACK boundary
-        // across successive writes instead of filling a MiB per stream on a slow path.
         const auto stats = connection_->transport().statistics();
         const auto limit = write_budget(
             stats.smoothed_rtt,
@@ -372,21 +370,16 @@ pace::task<void> quic_stream::write_all(std::span<const std::byte> bytes)
         );
         if (!limit)
         {
-            written_since_drain_ = 0;
             co_await inner_.write_all(bytes);
             co_return;
         }
-        if (written_since_drain_ >= limit)
-        {
-            co_await inner_.drain();
-            ensure_open();
-            written_since_drain_ = 0;
-            continue;
-        }
-        const auto part = bytes.first(std::min(bytes.size(), limit - written_since_drain_));
+        // Reserve space for this chunk against PACE's outstanding payload.
+        // Half-window chunks keep the next write moving before a full drain.
+        const auto part = bytes.first(std::min(bytes.size(), limit / 2));
+        co_await inner_.drain_to(limit - part.size());
+        ensure_open();
         co_await inner_.write_all(part);
         ensure_open();
-        written_since_drain_ += part.size();
         bytes = bytes.subspan(part.size());
     }
 }
