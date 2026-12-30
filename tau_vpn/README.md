@@ -1,7 +1,13 @@
 # tau_vpn
 
+[tauTIDE](../README.md) · [中文首页](../README.zh-CN.md)　|　[Tutorial](../docs/tutorial/README.md) · [动手教程](../docs/tutorial/README.zh-CN.md)
+
+**IP 隧道协议库**　对端状态由库维护，套接字、计时器、地址授权和报文投递由调用方负责。只使用 VPN 时可选择 [`--protocol=vpn`](../docs/tutorial/README.zh-CN.md#2-先构建处理-ip-包的库)，无需检出 FIN。
+
+[WireGuard](#wireguard) · [IKEv2 与 IPsec](#ikev2-and-ipsec) · [测试](#tests)
+
 IP packet tunnel protocols for tauCloud projects. The C++23 library uses [tauTransfer](../tau_transfer/README.md) packet types and
-[PACE 1.3.3](https://github.com/TabNahida/PACE/releases/tag/v1.3.3) for cryptography.
+[PACE 1.4.1](https://github.com/TabNahida/PACE/releases/tag/v1.4.1) for cryptography.
 Namespace `tau::vpn`, xmake target `tau_vpn`. Callers own sockets, timers, address policy and packet delivery.
 
 ## WireGuard

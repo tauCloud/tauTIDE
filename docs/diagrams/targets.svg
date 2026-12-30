@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="384" viewBox="0 0 960 480" role="img" aria-labelledby="title desc">
+<title id="title">tauTIDE · Build dependencies / 构建依赖</title>
+<desc id="desc">Arrows point to dependencies. Both protocol libraries use tau_transfer_core and PACE. Only tau_proxy needs tauFIN's endpoint codecs. / 箭头指向依赖。两个协议库共用公共接口与 PACE，只有代理库依赖 tauFIN 端点编解码。</desc>
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#4d4c49"/></marker>
+  <marker id="main" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ae3018"/></marker>
+</defs>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#181816">
+  <rect width="960" height="480" fill="#fff"/>
+  <g font-weight="700">
+    <text x="28" y="42" font-size="16" fill="#ae3018">FIG. 01</text>
+    <text x="118" y="43" font-size="22">Build dependencies / 构建依赖</text>
+    <text x="930" y="43" text-anchor="end" font-size="17">tauTIDE</text>
+  </g>
+  <path d="M28 57H930" stroke="#252422" stroke-width="1.5"/>
+  <g fill="none" stroke-width="1.8">
+    <path d="M200 262H232V159H260" stroke="#4d4c49" marker-end="url(#arrow)"/>
+    <path d="M232 262V365H260" stroke="#4d4c49" marker-end="url(#arrow)"/>
+    <path d="M468 159H515V120H556" stroke="#4d4c49" marker-end="url(#arrow)"/>
+    <path d="M468 159H515V262H556" stroke="#ae3018" marker-end="url(#main)"/>
+    <path d="M468 365H515V262" stroke="#ae3018"/>
+    <path d="M782 262H818" stroke="#ae3018" marker-end="url(#main)"/>
+  </g>
+  <g stroke="#94938c" stroke-width="1.2" fill="#fff">
+    <rect x="28" y="219" width="172" height="86"/>
+    <rect x="264" y="116" width="204" height="86"/>
+    <rect x="264" y="322" width="204" height="86"/>
+    <rect x="560" y="77" width="222" height="86"/>
+    <rect x="560" y="219" width="222" height="86" stroke="#181816"/>
+    <rect x="822" y="219" width="108" height="86"/>
+  </g>
+  <rect x="560" y="219" width="4" height="86" fill="#ae3018"/>
+  <g text-anchor="middle" font-size="20" font-weight="700">
+    <text x="114" y="259">Application</text>
+    <text x="366" y="156">tau_proxy</text>
+    <text x="366" y="362">tau_vpn</text>
+    <text x="671" y="117">tau_endpoint</text>
+    <text x="671" y="259">tau_transfer_core</text>
+    <text x="876" y="259">PACE</text>
+  </g>
+  <g text-anchor="middle" font-size="16" fill="#46443f">
+    <text x="114" y="284">调用方</text>
+    <text x="366" y="181">Proxy / 代理协议</text>
+    <text x="366" y="387">IP packets / IP 包</text>
+    <text x="671" y="142">tauFIN / 端点编解码</text>
+    <text x="671" y="284">Contracts / 公共接口</text>
+    <text x="876" y="284">1.4.1</text>
+  </g>
+  <path d="M28 430H930" stroke="#94938c" stroke-width="1"/>
+  <text x="480" y="460" font-size="17" text-anchor="middle">Each arrow points to a dependency. / 箭头从使用方指向依赖项。</text>
+</g>
+</svg>

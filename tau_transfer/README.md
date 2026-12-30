@@ -1,5 +1,9 @@
 # tauTransfer
 
+[tauTIDE](../README.md) · [中文首页](../README.zh-CN.md)　|　[Tutorial](../docs/tutorial/README.md) · [动手教程](../docs/tutorial/README.zh-CN.md)
+
+**公共接口**　先按应用需要处理的数据类型选择头文件。字节流使用 `stream`，独立消息使用 `datagram_session`，需要保留内容的 IP 包使用 `packet`。连接标识只在当前进程内有效。同一底层连接承载的多条流共享标识，设备授权和路由由调用方负责。
+
 Use the xmake target `tau_transfer` for the proxy and VPN libraries together, or `tau_transfer_core` for the public headers and PACE alone. The full build keeps `tau_proxy` and `tau_vpn` as separate archives. The gateway-only build uses the headers without linking the protocol servers.
 
 | Header under `tau/transfer/` | Contract |
