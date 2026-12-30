@@ -19,25 +19,13 @@
 
 聚合目标把两个独立静态库传给调用方。`tau_transfer_core` 提供公共头文件和 PACE 依赖。代理服务器通过[回调接口](tau_proxy/include/tau/proxy/session.hpp)交付请求。VPN 调用方负责驱动对端状态、调度计时器和投递报文。
 
-## 编译与测试
+## 本地试用
 
-可以先按[动手教程](docs/tutorial/README.zh-CN.md)用 C++23 编译器试用两个头文件。构建完整库还需要 Xmake 3 或更新版本。在仓库根目录执行下面的命令即可单独构建和测试 VPN 库。
+温度计发来两条读数，采集端约定每个 UDP 数据报只收一条。[运行这个示例](docs/tutorial/README.zh-CN.md)，就能看到为什么 AnyTLS 可以直接接收读数，而 WireGuard 需要完整 IP 包。只需 C++23 编译器。
 
-```sh
-xmake f -c -m release --protocol=vpn -o build-vpn -y
-xmake build -a -y
-xmake test
-```
+构建协议库时，按[编译与测试说明](docs/tutorial/build.zh-CN.md)使用 Xmake 3 或更新版本。`--protocol` 可选 `anytls`、`vless`（含 REALITY）、`hysteria2`、`vpn` 或默认的 `all`。可以加 `--tests=n` 跳过测试目标。
 
-完整构建需要将 [tauFIN Alpha 2](https://github.com/tauCloud/tauFIN/tree/v0.1.0-alpha.2) 放在本仓库的同级目录，或通过 `--fin_dir` 指向其根目录。代理库只引用 [tauFIN](https://github.com/tauCloud/tauFIN) 的 `net/endpoint.lua` 获取端点编解码，不引入接口路由、协议栈或 TUN 设备。
-
-```sh
-xmake f -c -m release --protocol=all --fin_dir=../tauFIN -o build-all -y
-xmake build -a -y
-xmake test
-```
-
-只需要一种代理时，将 `all` 换成 `anytls`、`vless`（包含 REALITY）或 `hysteria2`。不构建测试目标时可加 `--tests=n`。切换配置后的验证步骤见[教程](docs/tutorial/README.zh-CN.md)。
+单独构建 VPN 时无需检出 FIN。代理库需要将 [tauFIN Alpha 2](https://github.com/tauCloud/tauFIN/tree/v0.1.0-alpha.2) 放在本仓库的同级目录，或通过 `--fin_dir` 指向其根目录。构建只引用 `net/endpoint.lua` 的 `tau_endpoint` 目标，不引入接口路由、协议栈或 TUN 设备。
 
 ## 在哪里配置服务
 

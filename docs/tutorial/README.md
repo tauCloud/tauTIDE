@@ -1,98 +1,56 @@
-# Choose a transport and test your build
+# Can I send two sensor readings as two messages?
 
-[简体中文](README.zh-CN.md) · [Project home](../../README.md) · [Transfer contracts](../../tau_transfer/README.md)
+[简体中文](README.zh-CN.md) · [Home](../../README.md) · [Build the libraries](build.md)
 
-This lab starts with a local C++ program and ends with the library test suites. Use a POSIX shell on Linux or macOS and a C++23 compiler. Work from the root of your tauTIDE checkout. No TUN interface, peer or user account is required.
+A sensor reports `temp=21` and then `temp=22`. The collector expects one reading per UDP datagram. Your application already has the destination and both readings. **Which outbound interface takes exactly that input?**
 
-## 1. Ask what a protocol carries
-
-Compile a program using [capabilities.hpp](../../tau_transfer/include/tau/transfer/capabilities.hpp) and [connection.hpp](../../tau_transfer/include/tau/transfer/connection.hpp). These two headers use only the standard library. Other headers such as `stream.hpp` require PACE.
+Run this local check from the tauTIDE root with a C++23 compiler. It uses one header and opens no network connections.
 
 ```sh
-lab=$(mktemp -d)
-cat > "$lab/inspect.cpp" <<'CPP'
-#include <tau/transfer/capabilities.hpp>
-#include <tau/transfer/connection.hpp>
-#include <iostream>
-#include <string_view>
-
-int main(int argc, char** argv) {
-    using namespace tau::transfer;
-    if (argc != 2) return 2;
-    const std::string_view name = argv[1];
-    const auto caps = describe(name);
-    std::cout << name << " stream=" << caps.stream
-              << " datagram=" << caps.datagram
-              << " ip_packet=" << caps.ip_packet << '\n';
-    if (!caps.accept) return 1;
-    const auto first = next_connection_id();
-    const auto second = next_connection_id();
-    std::cout << "carriers=" << first << ',' << second << '\n';
-}
-CPP
-c++ -std=c++23 -Itau_transfer/include "$lab/inspect.cpp" -o "$lab/inspect"
-"$lab/inspect" anytls
-"$lab/inspect" wireguard
+mkdir -p build
+c++ -std=c++23 -Itau_transfer/include docs/tutorial/readings.cpp -o build/readings
+./build/readings anytls wireguard
 ```
-
-Expect four lines.
 
 ```text
-anytls stream=1 datagram=1 ip_packet=0
-carriers=1,2
-wireguard stream=0 datagram=0 ip_packet=1
-carriers=1,2
+anytls -> two datagrams for collector.test:9000
+  temp=21
+  temp=22
+wireguard -> needs IP packets
 ```
 
-AnyTLS can hand the caller a stream or a datagram session. WireGuard hands it IP packets. The flags describe the protocol interface. They do not test connectivity, compiled targets or account permissions.
+Pick **AnyTLS** for this input. It exposes a datagram session to your application. WireGuard operates one layer lower. It would require the complete IP packets, including IP and UDP headers.
 
-Each invocation of `inspect` starts a fresh process, so its local counter starts at 1 again. In a server, allocate **one ID per accepted transport**. If that transport carries ten streams, copy its ID to all ten. The value 0 represents an unreported identity.
+## Follow the two readings
 
-**Try a third case.** Run `"$lab/inspect" unknown`. All three flags are zero and the example exits with status 1 before assigning IDs. A misspelled name has the same result. Inspect `describe` to see the recognized names. Keep the lab directory until you are done, then remove the two files below.
+The output above is a plan. In a running application the path would be
+
+```text
+temp=21 ──► send(peer, first)   ──┐                  ┌──► UDP [temp=21]
+                                 ├── AnyTLS ────────┤
+temp=22 ──► send(peer, second)  ──┘                  └──► UDP [temp=22]
+```
+
+1. The application opens an AnyTLS datagram session. It uses the collector's address as `peer` and waits for one [`send`](../../tau_transfer/include/tau/transfer/datagram.hpp) to finish before starting the next.
+2. AnyTLS carries the messages over a TCP connection. Its framing tells the other end where each reading stops.
+3. The proxy server passes the session to [`handle_datagram`](../../tau_proxy/include/tau/proxy/session.hpp). The receiving application checks the destination and forwards each allowed reading to the collector.
+
+Message boundaries and delivery are different properties. A datagram can still be lost. If the collector must detect a missed reading, include a sequence number in each message.
+
+## Change just the protocol name
 
 ```sh
-rm "$lab/inspect" "$lab/inspect.cpp"
-rmdir "$lab"
+./build/readings http mixed
 ```
 
-## 2. Build the packet library first
+`http` prints `needs message framing`. A byte stream can return both readings in one read or split one reading across reads. Your application would have to agree on a delimiter or length with its peer.
 
-Install Git and Xmake 3 or later. The first configure step can download dependencies. PACE 1.4.1 supplies the runtime and doctest runs the unit tests. A VPN-only build skips FIN. To use the same package recipes as this walkthrough, start from a fresh checkout and select the [tested registry revision](https://github.com/tauCloud/tauRepo/tree/1dc7b795ba8f2af410d3f49719e8ed2cbe3522a9).
+`mixed` prints `inbound only`. It can accept datagrams but cannot initiate this outbound. This is why [the example](readings.cpp) checks `dial` before `datagram`.
 
-```sh
-git clone --no-checkout https://github.com/tauCloud/tauRepo.git build/deps/tauRepo
-git -C build/deps/tauRepo checkout --detach 1dc7b795ba8f2af410d3f49719e8ed2cbe3522a9
-export TAUCLOUD_LOCAL="$PWD/build/deps"
-xmake f -c -m release --protocol=vpn -o build-vpn -y
-xmake build -a -y
-xmake test
-```
+## Use the check in your application
 
-Look for `tau_vpn_tests/default` and `passed`. The `-a` matters because the test executable is excluded from a default build. Keep this terminal open for the next step. `TAUCLOUD_LOCAL` points to the **parent directory** of the `tauRepo` checkout.
+At configuration time, call [`describe`](../../tau_transfer/include/tau/transfer/capabilities.hpp) with the configured protocol name. For this sender, accept only `caps.dial && caps.datagram`. An unknown name sets every flag to false.
 
-## 3. Add streams and datagrams
+`describe` knows the interface shape even if the corresponding library is absent. To use the AnyTLS client, [build the proxy target](build.md) and test it before connecting. Account permissions and destination policy remain with your application.
 
-The full profile adds FIN's endpoint codecs. Download the tested release and point `--fin_dir` at the directory containing `net/endpoint.lua`.
-
-```sh
-git clone --depth 1 --branch v0.1.0-alpha.2 https://github.com/tauCloud/tauFIN.git build/deps/tauFIN
-xmake f -c -m release --protocol=all --fin_dir="$PWD/build/deps/tauFIN" -o build-all -y
-xmake build -a -y
-xmake test
-```
-
-You should now see both `tau_proxy_tests/default` and `tau_vpn_tests/default`. The [umbrella target](../../tau_transfer/xmake.lua) exposes the two libraries together. The libraries remain separate archives. For a single proxy family use `--protocol=anytls`, `--protocol=vless` or `--protocol=hysteria2`. Each of these builds only the proxy test suite.
-
-![Proxy and VPN depend on shared contracts. Proxy additionally uses tau_endpoint.](../diagrams/targets.svg)
-
-## 4. Follow one request into your application
-
-| Handoff | What the application owns |
-|---|---|
-| [Stream](../../tau_proxy/include/tau/proxy/session.hpp) | `handle_stream` receives a stream, target and user. Check the route and close the stream when finished. To observe the carrier, override `handle_stream_from` as well. |
-| [Datagram session](../../tau_transfer/include/tau/transfer/datagram.hpp) | Each message names a peer. Keep at most one send and one receive outstanding on the session's context. |
-| [Packet](../../tau_transfer/include/tau/transfer/packet.hpp) | `packet_route` borrows a view for the duration of the call. Copy the bytes if you need them later. A missing destination means the application must not forward the packet to another peer. |
-
-If a target is missing, reconfigure with `-c` and the intended `--protocol`. If Xmake cannot find `net/endpoint.lua`, check the FIN checkout and `--fin_dir`. When finished, close the terminal or unset `TAUCLOUD_LOCAL` to avoid carrying this recipe override into other projects.
-
-[Transfer contracts](../../tau_transfer/README.md) · [Proxy API](../../tau_proxy/README.md) · [VPN API](../../tau_vpn/README.md)
+[Read the example](readings.cpp) · [Build and test →](build.md)

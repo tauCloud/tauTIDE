@@ -2,7 +2,7 @@
 
 [tauTIDE](../README.md) · [中文首页](../README.zh-CN.md)　|　[Tutorial](../docs/tutorial/README.md) · [动手教程](../docs/tutorial/README.zh-CN.md)
 
-**代理协议库**　客户端向调用方返回流或数据报会话，服务端在认证后通过 [`server_handler`](include/tau/proxy/session.hpp) 交付请求。路由和账号策略由使用该库的程序管理。构建需要 FIN 的端点编解码，详见[完整构建](../docs/tutorial/README.zh-CN.md#3-加入字节流和数据报)。
+**代理协议库**　客户端向调用方返回流或数据报会话，服务端在认证后通过 [`server_handler`](include/tau/proxy/session.hpp) 交付请求。路由和账号策略由使用该库的程序管理。构建需要 FIN 的端点编解码，详见[代理库构建](../docs/tutorial/build.zh-CN.md#anytls-客户端)。
 
 [AnyTLS](include/tau/proxy/anytls/) · [VLESS](include/tau/proxy/vless/) · [REALITY](include/tau/proxy/reality/) · [Hysteria 2](include/tau/proxy/hysteria2/)
 

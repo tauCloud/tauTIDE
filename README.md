@@ -19,25 +19,13 @@ English · [简体中文](README.zh-CN.md)　|　[Hands-on tutorial](docs/tutori
 
 The umbrella passes both static archives to consumers. `tau_transfer_core` exports headers and PACE. Each proxy request arrives through a [handler](tau_proxy/include/tau/proxy/session.hpp). A VPN caller drives the peer state, schedules timers and delivers packets.
 
-## Build and test
+## Try it locally
 
-[Try the tutorial](docs/tutorial/README.md) to inspect the first two headers with a C++23 compiler. For the libraries, install Xmake 3 or later. Run the following from this checkout to build and test the VPN profile on its own.
+A sensor sends two temperature readings. Its collector expects one reading per UDP message. [Run the example](docs/tutorial/README.md) to see why AnyTLS can accept the readings directly and WireGuard needs complete IP packets. Only a C++23 compiler is required.
 
-```sh
-xmake f -c -m release --protocol=vpn -o build-vpn -y
-xmake build -a -y
-xmake test
-```
+For the libraries, [build and test with Xmake 3 or later](docs/tutorial/build.md). Select `--protocol=anytls`, `vless` (includes REALITY), `hysteria2`, `vpn` or the default `all`. Use `--tests=n` to omit test targets.
 
-For the full build, put [tauFIN Alpha 2](https://github.com/tauCloud/tauFIN/tree/v0.1.0-alpha.2) beside this checkout or point `--fin_dir` to its root. The proxy needs [tauFIN](https://github.com/tauCloud/tauFIN)'s `net/endpoint.lua` for endpoint codecs. The build omits interface routing, the packet stack and TUN devices.
-
-```sh
-xmake f -c -m release --protocol=all --fin_dir=../tauFIN -o build-all -y
-xmake build -a -y
-xmake test
-```
-
-To build one proxy family, replace `all` with `anytls`, `vless` (includes REALITY) or `hysteria2`. Add `--tests=n` only if you want to skip test targets. The [tutorial](docs/tutorial/README.md) explains what to check after switching profiles.
+The VPN profile needs no FIN checkout. For proxy builds, place [tauFIN Alpha 2](https://github.com/tauCloud/tauFIN/tree/v0.1.0-alpha.2) next to this checkout or point `--fin_dir` to its root. Only the `tau_endpoint` target in `net/endpoint.lua` is required. The build omits interface routing, the packet stack and TUN devices.
 
 ## Where to configure a service
 
