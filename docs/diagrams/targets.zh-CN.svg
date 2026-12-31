@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330" role="img" aria-labelledby="t d">
+<title id="t">tauTIDE 库结构</title>
+<desc id="d">应用链接 tau_proxy、tau_vpn 或两者。两个库都依赖 tau_transfer_core，后者使用 PACE。只有 tau_proxy 需要 tauFIN 的 tau_endpoint。</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-size: 15px; fill: #1f2328 }
+  .b { font-weight: 600 } .s { font-size: 13.5px; fill: #59636e } .r { fill: #c4320a } .m { text-anchor: middle } .e { text-anchor: end }
+  .bg { fill: #ffffff } .zone { fill: #f6f8fa; stroke: #d1d9e0 } .box { fill: #ffffff; stroke: #818b98 } .new { fill: #fff1ec; stroke: #c4320a; stroke-width: 1.8 }
+  .opt { stroke-dasharray: 5 4 } .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round } .zh { stroke: #f6f8fa }
+  path { fill: none; stroke: #59636e; stroke-width: 1.8 } path.r { fill: none; stroke: #c4320a } .life { stroke: #d1d9e0; stroke-width: 1.4 } .reply { stroke-dasharray: 6 4 }
+  .ai { fill: #59636e; stroke: none } .ar { fill: #c4320a; stroke: none } circle { fill: #59636e } circle.r { fill: #c4320a }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #f0f6fc } .s { fill: #9198a1 } .r { fill: #ff8a6b } .bg { fill: #0d1117 } .zone { fill: #161b22; stroke: #3d444d }
+    .box { fill: #0d1117; stroke: #6e7681 } .new { fill: #2b1712; stroke: #ff8a6b } .halo { stroke: #0d1117 } .zh { stroke: #161b22 }
+    path { stroke: #9198a1 } path.r { stroke: #ff8a6b } .life { stroke: #3d444d } .ai { fill: #9198a1 } .ar { fill: #ff8a6b } circle { fill: #9198a1 } circle.r { fill: #ff8a6b }
+  }
+</style>
+<defs>
+<marker id="i" markerWidth="11" markerHeight="11" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" class="ai"/></marker>
+<marker id="r" markerWidth="11" markerHeight="11" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" class="ar"/></marker>
+</defs>
+<rect width="860" height="330" class="bg"/>
+<rect x="330" y="14" width="200" height="52" rx="6" class="box"/>
+<text x="430.0" y="45.0" class="b m">你的应用</text>
+<path d="M380 66V84H250V101" class="" marker-end="url(#i)"/>
+<path d="M480 66V84H610V101" class="" marker-end="url(#i)"/>
+<rect x="120" y="108" width="260" height="66" rx="6" class="box"/>
+<text x="250.0" y="136.0" class="b m">tau_proxy</text>
+<text x="250.0" y="156.0" class="s m">AnyTLS · VLESS · Hysteria 2</text>
+<rect x="480" y="108" width="260" height="66" rx="6" class="box"/>
+<text x="610.0" y="136.0" class="b m">tau_vpn</text>
+<text x="610.0" y="156.0" class="s m">WireGuard · IKEv2/IPsec</text>
+<path d="M330 174V213" class="" marker-end="url(#i)"/>
+<path d="M610 174V194H450V213" class="" marker-end="url(#i)"/>
+<path d="M180 174V213" class="" marker-end="url(#i)"/>
+<rect x="270" y="220" width="320" height="52" rx="6" class="box"/>
+<text x="430.0" y="241.0" class="b m">tau_transfer_core</text>
+<text x="430.0" y="261.0" class="s m">字节流、数据报、IP 包接口</text>
+<rect x="90" y="220" width="150" height="52" rx="6" class="box"/>
+<text x="165.0" y="241.0" class="b m">tau_endpoint</text>
+<text x="165.0" y="261.0" class="s m">tauFIN</text>
+<path d="M590 246H673" class="" marker-end="url(#i)"/>
+<rect x="680" y="220" width="140" height="52" rx="6" class="box"/>
+<text x="750.0" y="251.0" class="b m">PACE</text>
+<text x="430" y="308" class="m s">箭头指向依赖。</text>
+</svg>

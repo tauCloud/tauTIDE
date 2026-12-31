@@ -1,10 +1,10 @@
-# Can I send two sensor readings as two messages?
+# Choose an interface
 
-[简体中文](README.zh-CN.md) · [Home](../../README.md) · [Build the libraries](build.md)
+[简体中文](README.zh-CN.md) · [tauTIDE](../../README.md) · [Build the libraries](build.md)
 
-A sensor reports `temp=21` and then `temp=22`. The collector expects one reading per UDP datagram. Your application already has the destination and both readings. **Which outbound interface takes exactly that input?**
+Which protocol fits depends on what data your program has. Say you want to send two UDP messages, `temp=21` and `temp=22`, to `collector.test:9000`, and each has to arrive as its own message.
 
-Run this local check from the tauTIDE root with a C++23 compiler. It uses one header and opens no network connections.
+A small program in the repository shows which protocols can do that. It uses a single header and opens no connections. Run it from the repository root:
 
 ```sh
 mkdir -p build
@@ -19,38 +19,27 @@ anytls -> two datagrams for collector.test:9000
 wireguard -> needs IP packets
 ```
 
-Pick **AnyTLS** for this input. It exposes a datagram session to your application. WireGuard operates one layer lower. It would require the complete IP packets, including IP and UDP headers.
+AnyTLS offers datagram sessions, so two messages are two calls to [`send`](../../tau_transfer/include/tau/transfer/datagram.hpp) and the protocol keeps them apart. WireGuard wants complete IP packets, so you would have to add the IP and UDP headers yourself.
 
-## Follow the two readings
-
-The output above is a plan. In a running application the path would be
-
-```text
-temp=21 ──► send(peer, first)   ──┐                  ┌──► UDP [temp=21]
-                                 ├── AnyTLS ────────┤
-temp=22 ──► send(peer, second)  ──┘                  └──► UDP [temp=22]
-```
-
-1. The application opens an AnyTLS datagram session. It uses the collector's address as `peer` and waits for one [`send`](../../tau_transfer/include/tau/transfer/datagram.hpp) to finish before starting the next.
-2. AnyTLS carries the messages over a TCP connection. Its framing tells the other end where each reading stops.
-3. The proxy server passes the session to [`handle_datagram`](../../tau_proxy/include/tau/proxy/session.hpp). The receiving application checks the destination and forwards each allowed reading to the collector.
-
-Message boundaries and delivery are different properties. A datagram can still be lost. If the collector must detect a missed reading, include a sequence number in each message.
-
-## Change just the protocol name
+Here are two that do not fit:
 
 ```sh
 ./build/readings http mixed
 ```
 
-`http` prints `needs message framing`. A byte stream can return both readings in one read or split one reading across reads. Your application would have to agree on a delimiter or length with its peer.
+- `http` prints `needs message framing`. It carries a byte stream, in which two messages can run together, so you would need your own delimiter.
+- `mixed` prints `inbound only`. It accepts connections but cannot open one.
 
-`mixed` prints `inbound only`. It can accept datagrams but cannot initiate this outbound. This is why [the example](readings.cpp) checks `dial` before `datagram`.
+In short:
 
-## Use the check in your application
+| Your data | Choose |
+|---|---|
+| A TCP byte stream | Any protocol in `tau_proxy` |
+| Separate UDP messages | A proxy protocol with datagrams, such as AnyTLS |
+| IP packets from a TUN device | `tau_vpn` |
 
-At configuration time, call [`describe`](../../tau_transfer/include/tau/transfer/capabilities.hpp) with the configured protocol name. For this sender, accept only `caps.dial && caps.datagram`. An unknown name sets every flag to false.
+Your own program can run the same check with [`describe`](../../tau_transfer/include/tau/transfer/capabilities.hpp) when it reads its configuration, for example by requiring `caps.dial && caps.datagram`. For an unknown name every flag is false. It works even if the matching library is not compiled in.
 
-`describe` knows the interface shape even if the corresponding library is absent. To use the AnyTLS client, [build the proxy target](build.md) and test it before connecting. Account permissions and destination policy remain with your application.
+The protocol keeps message boundaries, but a UDP message can still be lost. Add a sequence number if you need to notice that.
 
-[Read the example](readings.cpp) · [Build and test →](build.md)
+Once you have picked one, [build the libraries](build.md).

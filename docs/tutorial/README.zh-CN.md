@@ -1,10 +1,10 @@
-# 两条温度读数，怎么让采集端分开收到？
+# 选择接口
 
-[English](README.md) · [首页](../../README.zh-CN.md) · [构建协议库](build.zh-CN.md)
+[English](README.md) · [tauTIDE](../../README.zh-CN.md) · [构建协议库](build.zh-CN.md)
 
-温度计先后上报 `temp=21` 和 `temp=22`，采集端约定每个 UDP 数据报里只放一条读数。你的程序手里有目标地址和两段文本。**选哪个出站接口，才能直接交给它这两段数据？**
+协议能不能用，先看你的程序手里有什么数据。假设要向 `collector.test:9000` 发两条 UDP 消息，`temp=21` 和 `temp=22`，每条要单独到达。
 
-在 tauTIDE 仓库根目录，用 C++23 编译器运行下面的本地检查。只用一个头文件，整个过程不连接网络。
+仓库里有个小程序可以列出各协议是否合适。它只用到一个头文件，不连接网络，在仓库根目录运行：
 
 ```sh
 mkdir -p build
@@ -19,38 +19,27 @@ anytls -> two datagrams for collector.test:9000
 wireguard -> needs IP packets
 ```
 
-这份输入可以选 **AnyTLS**。它向程序提供数据报会话，两条读数可以分两次提交。WireGuard 接收的是完整 IP 包，还需要 IP 头和 UDP 头。
+AnyTLS 提供数据报会话，两条消息调用两次 [`send`](../../tau_transfer/include/tau/transfer/datagram.hpp) 就行，协议会记住每条的边界。WireGuard 要的是完整的 IP 包，得自己先加上 IP 头和 UDP 头。
 
-## 两条读数怎么走
-
-上面的程序只打印发送计划。接入实际服务后，数据经过下面这条路径。
-
-```text
-temp=21 ──► send(peer, first)   ──┐                  ┌──► UDP [temp=21]
-                                 ├── AnyTLS ────────┤
-temp=22 ──► send(peer, second)  ──┘                  └──► UDP [temp=22]
-```
-
-1. 程序建立 AnyTLS 数据报会话。把采集端地址作为 `peer`，用一次 [`send`](../../tau_transfer/include/tau/transfer/datagram.hpp) 提交第一条，等它完成后再提交第二条。
-2. AnyTLS 用 TCP 连接传输消息。协议记录每条消息的边界，对端据此分开两条读数。
-3. 代理服务端通过 [`handle_datagram`](../../tau_proxy/include/tau/proxy/session.hpp) 把会话交给应用。接收侧应用检查目标是否允许访问，再逐条转发到采集端。
-
-消息边界和送达是两件事。UDP 数据报仍可能丢失。采集端需要发现漏报时，可以给每条读数加上序号。
-
-## 只换协议名再试一次
+再看两个不合适的例子：
 
 ```sh
 ./build/readings http mixed
 ```
 
-`http` 显示 `needs message framing`。从字节流读取时，一次可能读到两条，也可能只读到半条。如果用它传输，收发双方就得约定分隔符或长度字段。
+- `http` 显示 `needs message framing`。它只传字节流，两条消息可能粘在一起，要自己约定分隔方式。
+- `mixed` 显示 `inbound only`。它只能接收连接，不能主动发起。
 
-`mixed` 显示 `inbound only`。它能接收数据报，却不能主动建立这条出站连接。因此[示例程序](readings.cpp)会先检查 `dial`，再检查 `datagram`。
+归纳起来：
 
-## 把判断用到自己的程序里
+| 你的数据 | 选择 |
+|---|---|
+| TCP 字节流 | `tau_proxy` 里的任意协议 |
+| 独立的 UDP 消息 | 支持数据报的代理协议，例如 AnyTLS |
+| 来自 TUN 设备的 IP 包 | `tau_vpn` |
 
-读取配置时，把协议名交给 [`describe`](../../tau_transfer/include/tau/transfer/capabilities.hpp)。这个温度上报程序只接受满足 `caps.dial && caps.datagram` 的选项。未知名称会让所有标志都为假。
+自己的程序可以在读取配置时用 [`describe`](../../tau_transfer/include/tau/transfer/capabilities.hpp) 做同样的检查，例如要求 `caps.dial && caps.datagram`。名称不认识时，所有标志都是假。没有编译对应的协议库也能查询。
 
-即使当前没有编译对应的协议库，`describe` 也能说明接口支持什么。要真正使用 AnyTLS 客户端，下一步是[构建并测试代理库](build.zh-CN.md)。账号权限和目标访问策略仍由应用负责。
+协议只负责保持消息边界，UDP 消息仍可能丢失。需要发现漏报时，给消息加上序号。
 
-[查看完整示例](readings.cpp) · [构建与测试 →](build.zh-CN.md)
+选好之后，[构建协议库](build.zh-CN.md)。

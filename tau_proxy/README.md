@@ -1,15 +1,15 @@
 # tau_proxy
 
-[tauTIDE](../README.md) · [中文首页](../README.zh-CN.md)　|　[Tutorial](../docs/tutorial/README.md) · [动手教程](../docs/tutorial/README.zh-CN.md)
+[tauTIDE](../README.md) · [中文首页](../README.zh-CN.md) · [Choose an interface](../docs/tutorial/README.md) · [选择接口](../docs/tutorial/README.zh-CN.md)
 
-**代理协议库**　客户端向调用方返回流或数据报会话，服务端在认证后通过 [`server_handler`](include/tau/proxy/session.hpp) 交付请求。路由和账号策略由使用该库的程序管理。构建需要 FIN 的端点编解码，详见[代理库构建](../docs/tutorial/build.zh-CN.md#anytls-客户端)。
+**代理协议库**　客户端向调用方返回流或数据报会话，服务端在认证后通过 [`server_handler`](include/tau/proxy/session.hpp) 交付请求。路由和账号策略由使用该库的程序管理。构建需要 tauFIN 的端点编解码，详见[代理库构建](../docs/tutorial/build.zh-CN.md#anytls-客户端)。
 
 [AnyTLS](include/tau/proxy/anytls/) · [VLESS](include/tau/proxy/vless/) · [REALITY](include/tau/proxy/reality/) · [Hysteria 2](include/tau/proxy/hysteria2/)
 
 Encrypted proxy protocols for tauCloud projects. The current library implements AnyTLS, VLESS with
 REALITY and Vision, Hysteria 2. See [the roadmap](https://github.com/tauCloud/tauEDGE/blob/ddd48e4be06cadb7695f8850147c31f5d3563514/docs/PLAN.md) for planned protocols and transports.
 
-Uses [tauTransfer](../tau_transfer/README.md) and [PACE](https://github.com/TabNahida/PACE). It has no configuration format, no accounts and no
+Uses [tau_transfer](../tau_transfer/README.md) and [PACE](https://github.com/TabNahida/PACE). It has no configuration format, no accounts and no
 routing: callers pass C++ structs and receive callbacks. Namespace `tau::proxy`, xmake target `tau_proxy`.
 
 ## Common interfaces / 共享接口

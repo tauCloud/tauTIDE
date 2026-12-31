@@ -1,10 +1,8 @@
-# 按数据路径构建协议库
+# 构建协议库
 
-[English](build.md) · [温度上报教程](README.zh-CN.md) · [首页](../../README.zh-CN.md)
+[English](build.md) · [选择接口](README.zh-CN.md) · [tauTIDE](../../README.zh-CN.md)
 
-[温度上报示例](readings.cpp)只用到 `capabilities.hpp`。要接入实际的 AnyTLS 客户端，还要构建 `tau_proxy`。下面选择 `anytls` 即可。如果应用已经在处理完整 IP 包，可以选择 `vpn`。
-
-![两类协议库都使用公共接口，代理库还依赖 tau_endpoint。](../diagrams/targets.svg)
+先做一次准备，再从 [AnyTLS](#anytls-客户端)、[VPN](#只构建-vpn) 或[两类都要](#同时构建两类库)里选一种。只要 VLESS 或 Hysteria 2 时，步骤和 AnyTLS 相同，把 `--protocol` 换成 `vless` 或 `hysteria2`。
 
 ## 首次准备
 
@@ -20,7 +18,7 @@ export TAUCLOUD_LOCAL="$PWD/build/deps"
 
 ## AnyTLS 客户端
 
-[代理库](../../tau_proxy/README.md)通过 FIN 的端点编解码处理 `collector.test:9000` 一类的地址。`--fin_dir` 要指向包含 `net/endpoint.lua` 的目录。
+[代理库](../../tau_proxy/README.md)通过 tauFIN 的端点编解码处理 `collector.test:9000` 一类的地址。`--fin_dir` 要指向包含 `net/endpoint.lua` 的目录。
 
 ```sh
 git clone --depth 1 --branch v0.1.0-alpha.2 https://github.com/tauCloud/tauFIN.git build/deps/tauFIN
@@ -33,7 +31,7 @@ xmake test
 
 ## 只构建 VPN
 
-[VPN 库](../../tau_vpn/README.md)处理 IP 包，可以跳过检出 FIN 的步骤。
+[VPN 库](../../tau_vpn/README.md)处理 IP 包，可以跳过检出 tauFIN 的步骤。
 
 ```sh
 xmake f -c -m release --protocol=vpn -o build-vpn -y
@@ -45,7 +43,7 @@ xmake test
 
 ## 同时构建两类库
 
-沿用 AnyTLS 小节检出的 FIN。选择 `all`，就能通过[聚合目标 `tau_transfer`](../../tau_transfer/xmake.lua) 一次引用两个独立的静态库。
+沿用 AnyTLS 小节检出的 tauFIN。选择 `all`，就能通过[聚合目标 `tau_transfer`](../../tau_transfer/xmake.lua) 一次引用两个独立的静态库。
 
 ```sh
 xmake f -c -m release --protocol=all --fin_dir="$PWD/build/deps/tauFIN" -o build-all -y
@@ -54,5 +52,3 @@ xmake test
 ```
 
 预期两个测试套件都通过。如果只看到一个，请检查 `--protocol` 并带 `-c` 重新配置。完成后关闭终端或执行 `unset TAUCLOUD_LOCAL`，避免其他项目沿用本次配方目录。
-
-[← 回到温度上报示例](README.zh-CN.md) · [传输接口](../../tau_transfer/README.md)

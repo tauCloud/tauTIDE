@@ -1,6 +1,6 @@
-# tauTransfer
+# tau_transfer
 
-[tauTIDE](../README.md) · [中文首页](../README.zh-CN.md)　|　[Tutorial](../docs/tutorial/README.md) · [动手教程](../docs/tutorial/README.zh-CN.md)
+[tauTIDE](../README.md) · [中文首页](../README.zh-CN.md) · [Choose an interface](../docs/tutorial/README.md) · [选择接口](../docs/tutorial/README.zh-CN.md)
 
 **公共接口**　先按应用需要处理的数据类型选择头文件。字节流使用 `stream`，独立消息使用 `datagram_session`，需要保留内容的 IP 包使用 `packet`。连接标识只在当前进程内有效。同一底层连接承载的多条流共享标识，设备授权和路由由调用方负责。
 

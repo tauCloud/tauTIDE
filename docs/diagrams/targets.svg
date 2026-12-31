@@ -1,64 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="768" height="384" viewBox="0 0 960 480" role="img" aria-labelledby="title desc">
-<title id="title">tauTIDE · Build dependencies / 构建依赖</title>
-<desc id="desc">Arrows point to dependencies. Both protocol libraries use tau_transfer_core and PACE. Only tau_proxy needs tauFIN's endpoint codecs. / 箭头指向依赖。两个协议库共用公共接口与 PACE，只有代理库依赖 tauFIN 端点编解码。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330" role="img" aria-labelledby="t d">
+<title id="t">tauTIDE libraries</title>
+<desc id="d">An application links tau_proxy, tau_vpn or both. Both libraries use tau_transfer_core, which uses PACE. Only tau_proxy needs tau_endpoint from tauFIN.</desc>
 <style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-size: 15px; fill: #1f2328 }
+  .b { font-weight: 600 } .s { font-size: 13.5px; fill: #59636e } .r { fill: #c4320a } .m { text-anchor: middle } .e { text-anchor: end }
+  .bg { fill: #ffffff } .zone { fill: #f6f8fa; stroke: #d1d9e0 } .box { fill: #ffffff; stroke: #818b98 } .new { fill: #fff1ec; stroke: #c4320a; stroke-width: 1.8 }
+  .opt { stroke-dasharray: 5 4 } .halo { paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round } .zh { stroke: #f6f8fa }
+  path { fill: none; stroke: #59636e; stroke-width: 1.8 } path.r { fill: none; stroke: #c4320a } .life { stroke: #d1d9e0; stroke-width: 1.4 } .reply { stroke-dasharray: 6 4 }
+  .ai { fill: #59636e; stroke: none } .ar { fill: #c4320a; stroke: none } circle { fill: #59636e } circle.r { fill: #c4320a }
   @media (prefers-color-scheme: dark) {
-    [fill="#1b1b19"] { fill: #f0f3f6 }
-    [fill="#45443f"] { fill: #c7cdd4 }
-    [fill="#ae3018"] { fill: #ff8065 }
-    [fill="#fff"] { fill: #0d1117 }
-    [stroke="#1b1b19"] { stroke: #f0f3f6 }
-    [stroke="#45443f"] { stroke: #c7cdd4 }
-    [stroke="#898883"] { stroke: #87919c }
-    [stroke="#ae3018"] { stroke: #ff8065 }
+    text { fill: #f0f6fc } .s { fill: #9198a1 } .r { fill: #ff8a6b } .bg { fill: #0d1117 } .zone { fill: #161b22; stroke: #3d444d }
+    .box { fill: #0d1117; stroke: #6e7681 } .new { fill: #2b1712; stroke: #ff8a6b } .halo { stroke: #0d1117 } .zh { stroke: #161b22 }
+    path { stroke: #9198a1 } path.r { stroke: #ff8a6b } .life { stroke: #3d444d } .ai { fill: #9198a1 } .ar { fill: #ff8a6b } circle { fill: #9198a1 } circle.r { fill: #ff8a6b }
   }
 </style>
 <defs>
-  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#45443f"/></marker>
-  <marker id="main" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ae3018"/></marker>
+<marker id="i" markerWidth="11" markerHeight="11" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" class="ai"/></marker>
+<marker id="r" markerWidth="11" markerHeight="11" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" class="ar"/></marker>
 </defs>
-<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#1b1b19">
-  <rect width="960" height="480" fill="#fff"/>
-  <g font-weight="700">
-    <text x="28" y="42" font-size="16" fill="#ae3018">FIG. 01</text>
-    <text x="118" y="43" font-size="22">Build dependencies / 构建依赖</text>
-    <text x="930" y="43" text-anchor="end" font-size="17">tauTIDE</text>
-  </g>
-  <path d="M28 57H930" stroke="#1b1b19" stroke-width="1.5"/>
-  <g fill="none" stroke-width="1.8">
-    <path d="M200 262H232V159H260" stroke="#45443f" marker-end="url(#arrow)"/>
-    <path d="M232 262V365H260" stroke="#45443f" marker-end="url(#arrow)"/>
-    <path d="M468 159H515V120H556" stroke="#45443f" marker-end="url(#arrow)"/>
-    <path d="M468 159H515V262H556" stroke="#ae3018" marker-end="url(#main)"/>
-    <path d="M468 365H515V262" stroke="#ae3018"/>
-    <path d="M782 262H818" stroke="#ae3018" marker-end="url(#main)"/>
-  </g>
-  <g stroke="#898883" stroke-width="1.2" fill="#fff">
-    <rect x="28" y="219" width="172" height="86"/>
-    <rect x="264" y="116" width="204" height="86"/>
-    <rect x="264" y="322" width="204" height="86"/>
-    <rect x="560" y="77" width="222" height="86"/>
-    <rect x="560" y="219" width="222" height="86" stroke="#1b1b19"/>
-    <rect x="822" y="219" width="108" height="86"/>
-  </g>
-  <rect x="560" y="219" width="4" height="86" fill="#ae3018"/>
-  <g text-anchor="middle" font-size="20" font-weight="700">
-    <text x="114" y="259">Application</text>
-    <text x="366" y="156">tau_proxy</text>
-    <text x="366" y="362">tau_vpn</text>
-    <text x="671" y="117">tau_endpoint</text>
-    <text x="671" y="259">tau_transfer_core</text>
-    <text x="876" y="259">PACE</text>
-  </g>
-  <g text-anchor="middle" font-size="16" fill="#45443f">
-    <text x="114" y="284">调用方</text>
-    <text x="366" y="181">Proxy / 代理协议</text>
-    <text x="366" y="387">IP packets / IP 包</text>
-    <text x="671" y="142">tauFIN / 端点编解码</text>
-    <text x="671" y="284">Contracts / 公共接口</text>
-    <text x="876" y="284">1.4.1</text>
-  </g>
-  <path d="M28 430H930" stroke="#898883" stroke-width="1"/>
-  <text x="480" y="460" font-size="17" text-anchor="middle">Each arrow points to a dependency. / 箭头从使用方指向依赖项。</text>
-</g>
+<rect width="860" height="330" class="bg"/>
+<rect x="330" y="14" width="200" height="52" rx="6" class="box"/>
+<text x="430.0" y="45.0" class="b m">Your application</text>
+<path d="M380 66V84H250V101" class="" marker-end="url(#i)"/>
+<path d="M480 66V84H610V101" class="" marker-end="url(#i)"/>
+<rect x="120" y="108" width="260" height="66" rx="6" class="box"/>
+<text x="250.0" y="136.0" class="b m">tau_proxy</text>
+<text x="250.0" y="156.0" class="s m">AnyTLS · VLESS · Hysteria 2</text>
+<rect x="480" y="108" width="260" height="66" rx="6" class="box"/>
+<text x="610.0" y="136.0" class="b m">tau_vpn</text>
+<text x="610.0" y="156.0" class="s m">WireGuard · IKEv2/IPsec</text>
+<path d="M330 174V213" class="" marker-end="url(#i)"/>
+<path d="M610 174V194H450V213" class="" marker-end="url(#i)"/>
+<path d="M180 174V213" class="" marker-end="url(#i)"/>
+<rect x="270" y="220" width="320" height="52" rx="6" class="box"/>
+<text x="430.0" y="241.0" class="b m">tau_transfer_core</text>
+<text x="430.0" y="261.0" class="s m">streams, datagrams, packets</text>
+<rect x="90" y="220" width="150" height="52" rx="6" class="box"/>
+<text x="165.0" y="241.0" class="b m">tau_endpoint</text>
+<text x="165.0" y="261.0" class="s m">tauFIN</text>
+<path d="M590 246H673" class="" marker-end="url(#i)"/>
+<rect x="680" y="220" width="140" height="52" rx="6" class="box"/>
+<text x="750.0" y="251.0" class="b m">PACE</text>
+<text x="430" y="308" class="m s">Arrows point to dependencies.</text>
 </svg>
